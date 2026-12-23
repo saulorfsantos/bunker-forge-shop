@@ -28,13 +28,23 @@ import { useCart } from "@/contexts/CartContext";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { SafeProductImage } from "@/components/SafeProductImage";
+import { ProductShareButton } from "@/components/ProductShareButton";
+import { fetchProductPreview } from "@/lib/product-preview";
+import { productPreviewMeta } from "@/lib/product-share";
 
 export const Route = createFileRoute("/product/$id")({
-  head: () => ({
-    meta: [
-      { title: "Produto — Bunker 81 Airsoft" },
-      { name: "description", content: "Detalhes do produto na Bunker 81 Airsoft." },
-    ],
+  // A prévia do link (WhatsApp, redes) só é lida no primeiro carregamento, que vem do servidor.
+  // Na navegação dentro da loja não há busca extra; a página carrega o produto como antes.
+  loader: async ({ params }) => ({
+    preview: typeof window === "undefined" ? await fetchProductPreview(params.id) : null,
+  }),
+  head: ({ loaderData }) => ({
+    meta: loaderData?.preview
+      ? productPreviewMeta(loaderData.preview)
+      : [
+          { title: "Produto — Bunker 81 Airsoft" },
+          { name: "description", content: "Detalhes do produto na Bunker 81 Airsoft." },
+        ],
   }),
   component: ProductPage,
 });
@@ -304,6 +314,11 @@ function ProductPage() {
                   <BunkerBadge variant="danger">Indisponível</BunkerBadge>
                 )}
               </div>
+              <ProductShareButton
+                productId={product.id}
+                productName={product.name}
+                className="absolute top-3 right-3"
+              />
             </div>
           </div>
 
