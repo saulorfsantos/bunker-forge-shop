@@ -154,3 +154,5 @@ No deploy Cloudflare, as duas variáveis públicas `VITE_MEDUSA_BACKEND_URL` e
 `VITE_MEDUSA_PUBLISHABLE_KEY` precisam existir como bindings do Worker. O bundle do navegador usa a
 injeção do Vite e o SSR lê os mesmos bindings públicos por `process.env`; nenhuma credencial
 administrativa deve ser configurada no storefront.
+
+A loja em produção é publicada pelo build automático da Cloudflare (Workers Builds) na conta do Adriano, a cada merge na `main`.
